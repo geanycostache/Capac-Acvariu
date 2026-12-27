@@ -1,0 +1,206 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capac acvariu, generator STL</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@700&family=Roboto+Slab:wght@700&family=Lobster&family=Pacifico&family=Dancing+Script:wght@700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f4;--pan:#fff;--ink:#12343b;--line:#c5d5d8;--acc:#006d77;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2429;--pan:#163138;--ink:#e3eff0;--line:#31525a;--acc:#5cc8c4;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:15px Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:340px 1fr;height:100vh}
+aside{overflow:auto;padding:16px;background:var(--pan);border-right:1px solid var(--line)}h1{font-size:22px;margin:0 0 8px}
+fieldset{border:0;border-top:2px solid var(--line);margin:14px 0 0;padding:6px 0}legend{font-weight:600;padding-right:8px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
+select,input[type=file],input[type=text]{width:190px}input{width:84px;padding:4px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+button{font:inherit;font-weight:600;padding:10px 14px;margin:4px 4px 0 0;background:var(--acc);color:var(--pan);border:0;cursor:pointer}button:disabled{opacity:.4}
+main{position:relative;min-height:0;overflow:hidden}canvas{display:block}#info{position:absolute;left:12px;top:8px;right:12px;pointer-events:none;white-space:pre-line}.bad{color:var(--bad);font-weight:600}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:55vh auto;height:auto}aside{order:2}}
+</style></head><body>
+<aside><h1>Capac pentru acvariu</h1><div>Toate valorile sunt în milimetri.</div><div id="form"></div>
+<fieldset><legend>Scris sau imagine</legend><label>Text<input id="txt" type="text"></label><label>Font<select id="fnt" style="width:190px"><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Bebas Neue</option><option>Oswald</option><option>Roboto Slab</option><option>Lobster</option><option>Pacifico</option><option>Dancing Script</option><option>Stardos Stencil</option></select></label><label>Imagine<input id="img" type="file" accept="image/*"></label></fieldset><p><button id="dl">STL capac</button><button id="dl2">STL ușiță</button><button id="reset">Valorile inițiale</button></p></aside>
+<main><div id="info"></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+//GEO
+const G3={
+"Acvariu":[["tx","Lățime exterioară geam",250],["ty","Adâncime exterioară geam",250],["glass","Grosime geam",5],["clear","Joc pe fiecare parte",0.3]],
+"Carcasă":[["H","Înălțime totală",50],["S","Margine verticală",10],["inset","Retragere pantă",22],["wall","Grosime perete",2.8],["top","Grosime tavan",2.4]],
+"Prindere pe geam":[["G","Adâncime canal",10],["ext","Buză exterioară",1,["nu","da"]],["sk","Grosime buză exterioară",2.2],["lip","Buză interioară",2.2],["ring","Fund canal",2.4],["cc","Degajare buză interioară la colțuri",15]],
+"Lampă":[["ll","Lungime",176],["lw","Lățime",56],["lh","Grosime",12],["lc","Joc lampă",0.3],["ledge","Prag la capete",10],["pt","Grosime prag",2.4],["lo","Orientare",0,["față-spate","stânga-dreapta, cablu stânga","stânga-dreapta, cablu dreapta"]],["cw","Canal cablu, lățime",10],["cd","Canal cablu, adâncime",10]],
+"Aerisire":[["pat","Model",3,["fără","rotund","pătrat","hexagon"]],["vt","Sus",1,["nu","ambele părți","doar stânga / față","doar dreapta / spate"]],["vs","Lateral",4,["nu","toate panourile","doar stânga","doar dreapta","stânga și dreapta","față și spate"]],["hs","Mărime ochi",7],["gap","Distanță între ochiuri",2],["mar","Margine de siguranță (min. 3)",3]],
+"Ușiță de hrănire":[["door","Ușiță",1,["nu","da"]],["dp","Amplasare",0,["stânga","dreapta","față","spate"]],["hg","Balamale / culisare spre",0,["spate","față","stânga","dreapta"]],["dw","Lățime (stânga-dreapta)",50],["dd","Adâncime (față-spate)",60],["dx","Deplasare stânga/dreapta",0],["dy","Deplasare față/spate",0],["ht","Tip ușiță",2,["balamale cu ax","balamale clips","detașabilă cu mâner","culisantă"]],["pin","Gaură ax (filament 1,75)",2]],
+"Gravură pe panoul din față":[["gw","Lățime zonă",120],["gh","Înălțime zonă",22],["gv","Centru, pe pantă",25],["ge","Adâncime",0.8],["inv","Inversează imaginea",0,["nu","da"]]]};
+const F5=["sus","spate","față","stânga","dreapta"];
+[[1,30,-60],[2,30,60],[3,0,0],[4,0,0],[5,0,0],[6,0,0]].forEach(([i,d,x])=>G3["Furtun "+i]=[["s"+i,"Perete",0,F5.slice(1)],["d"+i,"Diametru (0 = fără)",d],["x"+i,"Poziție față de centru",x],["z"+i,"Înălțime centru",15]]);
+[1,2,3,4].forEach(i=>G3["Decupaj accesoriu "+i]=[["af"+i,"Formă",0,["fără","rotund","pătrat","dreptunghi"]],["as"+i,"Panou",0,F5],["au"+i,"Poziție orizontală",0],["av"+i,"Sus: față/spate; lateral: pe pantă",25],["aw"+i,"Diametru / lățime",15],["ah"+i,"Înălțime (dreptunghi)",10]]);
+[1,2,3,4].forEach(i=>G3["Ventilator PC "+i]=[["fan"+i,"Mărime (mm)",0,["fără","30","40","50","60","70","80","92","120"]],["ft"+i,"Grosime",10],["fs"+i,"Panou",0,F5],["fp"+i,"Amplasare (doar sus)",i%2,["stânga","dreapta","față","spate"]],["fu"+i,"Deplasare orizontală",0],["fv"+i,"Deplasare față/spate sau pe pantă",0],["fm"+i,"Montare",0,["deasupra / în afară","dedesubt / în interior"]],["fh"+i,"Gaură șurub",3.4]]);
+const DEF={};Object.values(G3).flat().forEach(f=>DEF[f[0]]=f[2]);
+const FAN=[[0,0],[30,24],[40,32],[50,40],[60,50],[70,60],[80,71.5],[92,82.5],[120,105]];
+function fanPos(p,i){const{HX,HY,LE,AX,AY}=derive(p),h=FAN[p["fan"+i]][0]/2,X=HX-p.inset,Y=HY-p.inset,sl=Math.hypot(p.inset,p.H-p.S),cz=(p.H-p.S)/sl,k=p.inset/(p.H-p.S);
+ const zmin=Math.max(p.S,(LE+p.G+p.ring-p.wall+k*p.S)/(1+k)),v0=(zmin-p.S)/cz,v1=(p.H-p.top-p.S)/cz;
+ const c=p["fs"+i]?[0,(v0+v1)/2]:[[-(AX+X)/2,0],[(AX+X)/2,0],[0,-(AY+Y)/2],[0,(AY+Y)/2]][p["fp"+i]];
+ return{h,u:c[0]+p["fu"+i],v:c[1]+p["fv"+i],v0,v1,sl,X,Y}}
+const NEG=[...[1,2,3,4].flatMap(i=>["fu"+i,"fv"+i]),"dx","dy",...[1,2,3,4,5,6].map(i=>"x"+i),...[1,2,3,4].flatMap(i=>["au"+i,"av"+i])];
+function derive(p){const e=p.ext?p.clear+p.sk:0,LI=p.ext?p.sk+p.glass+2*p.clear:p.glass+p.clear,HX=p.tx/2+e,HY=p.ty/2+e,PX=p.lw/2+p.lc,PY=p.ll/2+p.lc,FX=PX+2.4,FY=PY+2.4;
+ const AX=p.lo?FY:FX,AY=p.lo?FX:FY,X=HX-p.inset,Y=HY-p.inset;
+ const c=[[-(AX+X)/2,0],[(AX+X)/2,0],[0,-(AY+Y)/2],[0,(AY+Y)/2]][p.dp];
+ return{HX,HY,LI,LE:LI+p.lip,PX,PY,FX,FY,AX,AY,cx:c[0]+p.dx,cy:c[1]+p.dy}}
+function check(p){const{HX,HY,AX,AY,cx,cy}=derive(p),E=[],X=HX-p.inset-3,Y=HY-p.inset-3;
+ if(Object.entries(p).some(([k,v])=>!isFinite(v)||(v<0&&!NEG.includes(k))))E.push("Completează corect toate câmpurile.");
+ if(p.S>=p.H||p.G+p.ring>=p.H-p.top||p.H-p.lh-.2-p.pt<=0)E.push("Înălțimea totală e prea mică.");
+ if(AX>=HX-p.inset||AY>=HY-p.inset)E.push("Lampa nu încape pe fața de sus în această orientare.");
+ if(p.mar<3)E.push("Marginea de siguranță trebuie să fie minimum 3 mm.");
+ if(p.pat&&(p.hs<2||p.gap<1.2))E.push("Ochi minimum 2 mm, distanță minimum 1,2 mm.");
+ if(p.ge>1.2)E.push("Gravura poate avea maximum 1,2 mm adâncime.");
+ if(p.door){const w=p.dw/2+3,d=p.dd/2+3;
+  if(p.dw<25||p.dd<25)E.push("Ușița trebuie să aibă minimum 25 × 25 mm.");
+  if(cx-w<-X||cx+w>X||cy-d<-Y||cy+d>Y)E.push("Ușița nu încape pe fața de sus în poziția aleasă.");
+  if(cx-w<AX&&cx+w>-AX&&cy-d<AY&&cy+d>-AY)E.push("Ușița se suprapune cu lampa.");
+  if(p.ht==3){const sw=p.hg>1,a=(sw?p.dd:p.dw)/2,b=(sw?p.dw:p.dd)/2,g=a+4.3,e=3*b-2,
+   r=[[cx-g,cx+g,cy-b-4,cy+e],[cx-g,cx+g,cy-e,cy+b+4],[cx-e,cx+b+4,cy-g,cy+g],[cx-b-4,cx+e,cy-g,cy+g]][p.hg];
+   if(r[0]<-X||r[1]>X||r[2]<-Y||r[3]>Y||(r[0]<AX&&r[1]>-AX&&r[2]<AY&&r[3]>-AY))E.push("Ușița culisantă nu are loc de glisare. Schimbă direcția, poziția sau micșoreaz-o.")}}
+ const placed=[];
+ for(const i of[1,2,3,4]){if(!p["fan"+i])continue;const{h,u,v,v0,v1,sl,X,Y}=fanPos(p,i),sd=p["fs"+i],say=t=>E.push("Ventilatorul "+i+" "+t);
+  if(placed.some(o=>o.sd==sd&&Math.abs(o.u-u)<o.h+h&&Math.abs(o.v-v)<o.h+h))say("se suprapune cu alt ventilator.");
+  placed.push({sd,u,v,h});
+  if(sd){const w=sd<3?HX:HY;if(v-h<v0||v+h>v1||Math.abs(u)+h>w-p.inset*(v+h)/sl)say("nu încape pe panoul lateral ales.")}
+  else{if(Math.abs(u)+h>X||Math.abs(v)+h>Y)say("nu încape pe fața de sus.");
+   if(Math.abs(u)-h<AX&&Math.abs(v)-h<AY)say("se suprapune cu lampa.");
+   if(p.door&&Math.abs(u-cx)<h+p.dw/2+3&&Math.abs(v-cy)<h+p.dd/2+3)say("se suprapune cu ușița.");
+   if(p["fm"+i]&&p.H-p.top-p["ft"+i]<p.G)say("e prea gros pentru montare în interior.")}}
+ return E}
+function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,cy}=derive(p),{H,S,G,sk,wall,inset,top}=p,k=inset/(H-S),f=z=>Math.max(0,z-S)*k;
+ const box=(x0,x1,a,b,c,d)=>Mf.cube([x1-x0,b-a,d-c]).translate([x0,a,c]);
+ const rect=(i,z)=>[[-HX+i,-HY+i,z],[HX-i,-HY+i,z],[HX-i,HY-i,z],[-HX+i,HY-i,z]];
+ const ins=(i,z0,z1)=>box(-HX+i,HX-i,-HY+i,HY-i,z0,z1);
+ const outer=Mf.hull([...rect(0,0),...rect(0,S),...rect(inset,H)]);
+ const A=Mf.hull([...rect(wall,0),...rect(wall,S),...rect(f(H-top)+wall,H-top)]);
+ const B=Mf.hull([...rect(LE,G+p.ring),...rect(0,G+p.ring+LE),...rect(0,H+LE+G+p.ring)]);
+ let m=outer.subtract(A.intersect(B)).subtract(ins(LE,-1,G+p.ring)).subtract(ins(p.ext?sk:-1,-1,G).subtract(ins(LI,-2,G+1)));
+ if(p.cc>0){const ex=HX-LI,ey=HY-LI;
+  for(const i of[-1,1])for(const j of[-1,1])m=m.subtract(box(i>0?ex-p.cc:-ex-.01,i>0?ex+.01:-ex+p.cc,j>0?ey-p.cc:-ey-.01,j>0?ey+.01:-ey+p.cc,-1,G))}
+ const zl=H-p.lh-.2,zb=zl-p.pt;
+ const LR=[0,90,-90][p.lo],turn=(o,a=LR)=>o.rotate([0,0,a]);
+ m=m.add(turn(box(-FX,FX,-FY,FY,zb,H)).intersect(outer)).subtract(turn(box(-PX,PX,-PY,PY,zb-1,H+1)));
+ for(const s of[-1,1])m=m.add(turn(box(-PX,PX,s>0?PY-p.ledge:-PY,s>0?PY:-PY+p.ledge,zb,zl)));
+ if(p.cw>0)m=m.subtract(turn(box(-p.cw/2,p.cw/2,PY,(p.lo?HX:HY)+1,H-p.cd,H+1)));
+ const notches=[1,2,3,4,5,6].map(i=>({s:p["s"+i],r:p["d"+i]/2,x:p["x"+i],z:p["z"+i]})).filter(n=>n.r>0);
+ for(const n of notches){const h=n.s<2?HY:HX,depth=Math.max(LE,inset+wall)+3;
+  let c=box(-n.r,n.r,h-depth,h+1,-1,n.z).add(Mf.cylinder(depth+1,n.r,n.r,48).rotate([-90,0,0]).translate([0,h-depth,n.z])).translate([n.x,0,0]);
+  m=m.subtract(c.rotate([0,0,[0,180,90,-90][n.s]]))}
+ const sl=Math.hypot(inset,H-S),cz=(H-S)/sl,cyy=inset/sl;
+ const face=side=>{if(!side)return(u,v,d)=>[u,v,H+d];const h=side<3?HY:HX,a=[0,180,90,-90][side-1]*Math.PI/180,c=Math.cos(a),q=Math.sin(a),dir=side==1?1:-1;
+  return(u,v,d)=>{const x=u*(side==1?1:-1),y=h-v*cyy+d*cz;return[c*x-q*y,q*x+c*y,S+v*cz+d*cyy]}};
+ const excl=[[],[],[],[],[]];
+ excl[0].push([-AX,AX,-AY,AY]);
+ if(p.cw>0)excl[0].push(p.lo==0?[-p.cw/2,p.cw/2,PY,HY]:p.lo==1?[-HX,-PY,-p.cw/2,p.cw/2]:[PY,HX,-p.cw/2,p.cw/2]);
+ if(p.door)excl[0].push([cx-p.dw/2-3,cx+p.dw/2+3,cy-p.dd/2-3,cy+p.dd/2+3]);
+ if(art)excl[2].push([-p.gw/2,p.gw/2,p.gv-p.gh/2,p.gv+p.gh/2]);
+ for(const i of[1,2,3,4]){const t=p["af"+i];if(!t)continue;const sd=p["as"+i],u=p["au"+i],v=p["av"+i],a=p["aw"+i]/2,b=t==3?p["ah"+i]/2:a,pt=face(sd),N=t==1?48:4,pts=[];
+  for(let n=0;n<N;n++){const g=2*Math.PI*(n+(t==1?0:.5))/N,du=t==1?a*Math.cos(g):a*Math.sign(Math.cos(g)),dv=t==1?a*Math.sin(g):b*Math.sign(Math.sin(g));
+   pts.push(pt(u+du,v+dv,1),pt(u+du,v+dv,-(sd?wall*cz+.8:top+4)))}
+  m=m.subtract(Mf.hull(pts));excl[sd].push([u-a,u+a,v-b,v+b])}
+ const fans=[];
+ for(const i of[1,2,3,4]){if(!p["fan"+i])continue;
+  const{h,u,v}=fanPos(p,i),sd=p["fs"+i],pt=face(sd),sp=FAN[p["fan"+i]][1]/2,t=sd?wall*cz+.6:top+.6,th=p["ft"+i],C=M.CrossSection,R=h-2,mir=sd==0||sd==2?1:-1;
+  const onFace=(solid,z)=>solid.translate([0,0,z]).warp(q=>{const r=pt(u+mir*q[0],v+q[1],q[2]);q[0]=r[0];q[1]=r[1];q[2]=r[2]});
+  let bars=C.circle(5,48).add(C.square([2*R+1,1.8],true).rotate(45)).add(C.square([2*R+1,1.8],true).rotate(135));
+  for(let r=10;r<R-3;r+=7)bars=bars.add(C.circle(r+.7,64).subtract(C.circle(r-.7,64)));
+  let cut=C.circle(R,64).subtract(bars);
+  for(const a of[-1,1])for(const b of[-1,1])cut=cut.add(C.circle(p["fh"+i]/2,24).translate([a*sp,b*sp]));
+  m=m.subtract(onFace(cut.extrude(t+1),-t));excl[sd].push([u-h,u+h,v-h,v+h]);
+  fans.push(onFace(C.square([2*h,2*h],true).subtract(C.circle(R,48)).extrude(th),p["fm"+i]?-(sd?wall*cz:top)-th:0))}
+ const fanView=fans.length?Mf.union(fans):null;
+ if(p.vt){excl[0].push(p.lo?[-HX,HX,-AY,AY]:[-AX,AX,-HY,HY]);
+  if(p.vt>1){const low=p.vt==2;excl[0].push(p.lo?(low?[-HX,HX,0,HY]:[-HX,HX,-HY,0]):(low?[0,HX,-HY,HY]:[-HX,0,-HY,HY]))}}
+ const free=(sd,u,v,hu,hv,g)=>!excl[sd].some(([a,b,c,d])=>u+hu+g>a&&u-hu-g<b&&v+hv+g>c&&v-hv-g<d);
+ if(art){const pt=face(2),a=new M.CrossSection(art,"NonZero").extrude(p.ge+1).translate([0,p.gv,-p.ge]);
+  m=m.subtract(a.warp(q=>{const r=pt(q[0],q[1],q[2]);q[0]=r[0];q[1]=r[1];q[2]=r[2]}))}
+ let holes=0;
+ if(p.pat){const N=[0,20,4,6][p.pat],R=p.pat==1?p.hs/2:p.pat==2?p.hs/Math.SQRT2:p.hs/Math.sqrt(3),a0=p.pat==2?Math.PI/4:Math.PI/2;
+  const hu=p.hs/2,hv=p.pat==3?R:p.hs/2,pu=p.hs+p.gap,pv=p.pat==2?pu:pu*Math.sqrt(3)/2,list=[];
+  const grid=(umax,v0,v1,ok,pt,t)=>{const rows=Math.floor((v1-v0-2*hv)/pv)+1;if(rows<1)return;
+   const start=(v0+v1-(rows-1)*pv)/2;
+   for(let j=0;j<rows;j++){const v=start+j*pv,off=p.pat!=2&&j%2?pu/2:0;
+    for(let i=-Math.ceil(umax/pu)-1;i<=umax/pu+1;i++){const u=i*pu+off;if(!ok(u,v))continue;
+     const pts=[];for(let n=0;n<N;n++){const a=a0+2*Math.PI*n/N,x=u+R*Math.cos(a),y=v+R*Math.sin(a);pts.push(pt(x,y,1),pt(x,y,-t))}
+     list.push(Mf.hull(pts))}}};
+  const mr=p.mar;
+  if(p.vt){const X=HX-inset-mr,Y=HY-inset-mr;
+   grid(X,-Y,Y,(u,v)=>Math.abs(u)+hu<=X&&free(0,u,v,hu,hv,mr),(u,v,w)=>[u,v,H+w],top+.6)}
+  if(p.vs){const zmin=Math.max(S,(LE+G+p.ring-wall+k*S)/(1+k)),v0=(zmin-S)/cz+mr,v1=(H-top-S)/cz-mr;
+   for(const sd of[[],[1,2,3,4],[3],[4],[3,4],[1,2]][p.vs]){const w=sd<3?HX:HY;
+    grid(w,v0,v1,(u,v)=>w-inset*(v+hv)/sl-Math.abs(u)-hu>=mr*Math.hypot(sl,inset)/sl&&free(sd,u,v,hu,hv,mr)
+     &&!(p.cw>0&&sd==[1,3,4][p.lo]&&Math.abs(u)<p.cw/2+hu+mr&&S+(v+hv)*cz>H-p.cd-mr)
+     &&!notches.some(n=>n.s==sd-1&&Math.abs((sd==1?u:-u)-n.x)<n.r+hu+mr&&S+(v-hv)*cz<n.z+n.r+mr),face(sd),wall*cz+.6)}}
+  holes=list.length;if(holes)m=m.subtract(Mf.union(list))}
+ let door=null,view=null;
+ if(p.door){const sw=p.hg>1,a=(sw?p.dd:p.dw)/2,b=(sw?p.dw:p.dd)/2,ang=[0,180,90,-90][p.hg],ya=b-2.3,z=H-2;
+  const place=o=>o.rotate([0,0,ang]).translate([cx,cy,0]);
+  if(p.ht<2){const cylx=(x,len,r)=>Mf.cylinder(len,r,r,32).rotate([0,90,0]).translate([x,ya,z]);
+  const side=(len,r1,r2,x0,f)=>[-1,1].map(q=>{const c=Mf.cylinder(len,r1,r2,32).rotate([0,90*q,0]).translate([q*x0,ya,z]);return f?c.add(f(q)):c});
+  const pins=p.ht?Mf.union(side(1.1,1.6,1.6,a-.1,q=>box(q>0?a-.1:-a-.4,q>0?a+.4:-a+.1,ya-1.4,ya+1.4,z,H+1))):Mf.union([cylx(-a-4,12,p.pin/2),cylx(a-8,12,p.pin/2)]);
+  const collar=box(-a-3,a+3,-b-3,b+3,H-4,H).add(box(-a-3,a+3,-b-3,-b+3,H-5.4,H-4));
+  m=m.add(place(collar)).subtract(place(box(-a,a,-b,b,H-4,H+1).add(box(-a,a,-b+3,b,H-7,H-3)).add(pins)));
+  const d=box(-a+.3,a-.3,-b+.3,ya,H-4,H).add(cylx(-a+.3,2*a-.6,2)).add(box(-7,7,-b+1,-b+4,H-.1,H+5));
+  const leaf=p.ht?d.subtract(box(-a+1.9,-a+2.9,ya-12,b,H-5,H+1).add(box(a-2.9,a-1.9,ya-12,b,H-5,H+1))).add(Mf.union(side(1,1.4,.7,a-.31))):d.subtract(pins);
+  view=place(leaf);door=leaf.translate([0,0,4-H])}
+  else if(p.ht==2){const hole=box(-a+2.5,a-2.5,-b+2.5,b-2.5,H-7,H+1);
+   m=m.add(place(box(-a-3,a+3,-b-3,b+3,H-5.4,H))).subtract(place(box(-a,a,-b,b,H-4,H+1).add(hole)));
+   const d=box(-a+.3,a-.3,-b+.3,b-.3,H-4,H).add(box(-7,7,-b+2,-b+5,H-.1,H+6));
+   view=place(d);door=d.translate([0,0,4-H])}
+  else{const zt=H-top,e=3*b-2;
+   let rails=box(-a-4.3,a+4.3,-b-4,-b-2.3,zt-2.4,zt+.1);
+   for(const q of[-1,1]){const bx=(x0,x1,z0,z1)=>box(Math.min(q*x0,q*x1),Math.max(q*x0,q*x1),-b-4,e,z0,z1);
+    rails=rails.add(bx(a+2.3,a+4.3,zt-2.6,zt+.1))}
+   const strips=[-1,1].map(q=>box(Math.min(q*(a+.5),q*(a+4.3)),Math.max(q*(a+.5),q*(a+4.3)),-b-4,e,zt-4.4,zt-2.6));
+   m=m.subtract(place(box(-a,a,-b,b,zt-1,H+1))).add(place(rails).intersect(outer));
+   const plate=box(-a-2,a+2,-b-2,b+2,zt-2.4,zt-.3).subtract(box(-3.1,3.1,-b+1.9,-b+6.1,zt-3,zt));
+   const knob=box(-3,3,-b+2,-b+6,zt-2.4,zt-.2).add(box(-5,5,-b+2,-b+6,zt-.3,H+4));
+   view=place(Mf.union([plate.add(knob),...strips]));
+   const kn=knob.translate([0,b-2,2.4-zt]).rotate([90,0,0]),bb=kn.boundingBox();
+   door=Mf.union([plate.translate([0,0,2.4-zt]),kn.translate([a+12,0,-bb.min[2]]),...strips.map((t,i)=>t.translate([i?-2*a-22:-8,0,4.4-zt]))])}}
+ return{fanView,lid:m,door,view,holes,HX,HY}}
+//ENDGEO
+import("https://cdn.jsdelivr.net/npm/manifold-3d@3.0.1/manifold.js").then(async mod=>{const M=await mod.default();M.setup();start(M)})
+ .catch(e=>{document.getElementById("info").textContent="Nu pot încărca biblioteca 3D: "+e.message});
+function start(M){
+const $=i=>document.getElementById(i);let P={...DEF},model,meshes=[],timer;
+try{Object.assign(P,JSON.parse(localStorage.getItem("capac4")))}catch(e){}
+for(const[g,fs]of Object.entries(G3))$("form").insertAdjacentHTML("beforeend","<fieldset><legend>"+g+"</legend>"+fs.map(f=>`<label>${f[1]}${f[3]?`<select id="${f[0]}">${f[3].map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select>`:`<input type="number" step="any" id="${f[0]}">`}</label>`).join("")+"</fieldset>");
+const fill=()=>Object.keys(DEF).forEach(i=>$(i).value=P[i]);fill();
+const main=document.querySelector("main"),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,1,5000);cam.up.set(0,0,1);cam.position.set(230,-330,380);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});main.prepend(ren.domElement);new THREE.OrbitControls(cam,ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x223333,.9));const l=new THREE.DirectionalLight(0xffffff,.4);l.position.set(2,-3,4);scene.add(l);
+const size=()=>{ren.setSize(main.clientWidth,main.clientHeight);cam.aspect=main.clientWidth/main.clientHeight;cam.updateProjectionMatrix()};addEventListener("resize",size);size();
+(function loop(){requestAnimationFrame(loop);ren.render(scene,cam)})();
+const tris=s=>{const g=s.getMesh(),v=g.vertProperties,n=g.numProp;return Array.from(g.triVerts,i=>[v[i*n],v[i*n+1],v[i*n+2]])};
+function show(s,color){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(tris(s).flat(),3));g.computeVertexNormals();
+ const x=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,flatShading:true}));scene.add(x);meshes.push(x)}
+let pic=null,txt="";try{txt=localStorage.getItem("capactxt")||""}catch(e){}$("txt").value=txt;try{$("fnt").value=localStorage.getItem("capacfnt")||"Arial"}catch(e){}
+const loadFont=()=>document.fonts.load(`bold 40px "${$("fnt").value}"`,txt||"a").catch(()=>{});
+function bitmap(){if(!txt&&!pic)return null;const q=3,W=Math.round(P.gw*q),H=Math.round(P.gh*q),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);
+ if(pic){const r=Math.min(W/pic.width,H/pic.height);x.drawImage(pic,(W-pic.width*r)/2,(H-pic.height*r)/2,pic.width*r,pic.height*r)}
+ else{x.fillStyle="#000";x.textAlign="center";x.textBaseline="middle";let f=H*.85;do{x.font=`bold ${f--}px "${$("fnt").value}"`}while(x.measureText(txt).width>W&&f>6);x.fillText(txt,W/2,H/2)}
+ const D=x.getImageData(0,0,W,H).data,out=[],dark=(i,j)=>{const o=4*(j*W+i);const d=D[o]+D[o+1]+D[o+2]<384;return pic&&P.inv?!d:d};
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(!dark(i,j))continue;let e=i;while(e<W&&dark(e,j))e++;
+  const l=(i-W/2)/q,r=(e-W/2)/q,t=(H/2-j)/q,b=t-1/q-.01;out.push([[l,b],[r,b],[r,t],[l,t]]);i=e}
+ return out.length?out:null}
+$("img").onchange=e=>{const f=e.target.files[0];if(!f){pic=null;return update()}const i=new Image();i.onload=()=>{pic=i;update()};i.src=URL.createObjectURL(f)};
+function update(){const E=check(P);model=null;$("dl").disabled=$("dl2").disabled=true;
+ const say=(t,bad)=>{$("info").textContent=t;$("info").className=bad?"bad":""};
+ if(E.length)return say(E.join("\n"),true);
+ try{model=build(M,P,bitmap())}catch(e){return say("Eroare la generare: "+e.message,true)}
+ const w=2*model.HX,d=2*model.HY,big=Math.max(w,d)>256;
+ say(`Capac: ${w.toFixed(1)} × ${d.toFixed(1)} mm, ${model.holes} ochiuri`+(big?"\nDepășește patul Bambu A1 (256 mm).":""),big);
+ meshes.forEach(x=>{scene.remove(x);x.geometry.dispose()});meshes=[];show(model.lid,0x3f8f96);if(model.view)show(model.view,0xe0a030);if(model.fanView)show(model.fanView,0x333333);
+ $("dl").disabled=false;$("dl2").disabled=!model.door}
+function save(s,name,flip){const t=tris(s),v=new DataView(new ArrayBuffer(84+50*t.length/3));v.setUint32(80,t.length/3,true);
+ t.forEach((q,i)=>(flip?[q[0],-q[1],P.H-q[2]]:q).forEach((c,k)=>v.setFloat32(96+50*Math.floor(i/3)+12*(i%3)+4*k,c,true)));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v]));a.download=name;a.click()}
+document.querySelector("aside").oninput=()=>{clearTimeout(timer);$("dl").disabled=$("dl2").disabled=true;timer=setTimeout(()=>{for(const i in DEF)P[i]=parseFloat($(i).value);txt=$("txt").value.trim();try{localStorage.setItem("capactxt",txt);localStorage.setItem("capacfnt",$("fnt").value)}catch(e){}try{localStorage.setItem("capac4",JSON.stringify(P))}catch(e){}loadFont().then(update)},600)};
+$("reset").onclick=()=>{P={...DEF};try{localStorage.removeItem("capac4")}catch(e){}fill();update()};
+$("dl").onclick=()=>save(model.lid,"capac.stl",true);
+$("dl2").onclick=()=>save(model.door,"usita.stl");
+loadFont().then(update)}
+</script></body></html>
