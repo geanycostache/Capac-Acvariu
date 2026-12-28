@@ -27,7 +27,7 @@ const G3={
 "Prindere pe geam":[["G","Adâncime canal",10],["ext","Buză exterioară",1,["nu","da"]],["sk","Grosime buză exterioară",2.2],["lip","Buză interioară",2.2],["ring","Fund canal",2.4],["cc","Degajare buză interioară la colțuri",15]],
 "Lampă":[["ll","Lungime",176],["lw","Lățime",56],["lh","Grosime",12],["lc","Joc lampă",0.3],["ledge","Prag la capete",10],["pt","Grosime prag",2.4],["lo","Orientare",0,["față-spate","stânga-dreapta, cablu stânga","stânga-dreapta, cablu dreapta"]],["cw","Canal cablu, lățime",10],["cd","Canal cablu, adâncime",10]],
 "Aerisire":[["pat","Model",3,["fără","rotund","pătrat","hexagon"]],["vt","Sus",1,["nu","ambele părți","doar stânga / față","doar dreapta / spate"]],["vs","Lateral",4,["nu","toate panourile","doar stânga","doar dreapta","stânga și dreapta","față și spate"]],["hs","Mărime ochi",7],["gap","Distanță între ochiuri",2],["mar","Margine de siguranță (min. 3)",3]],
-"Ușiță de hrănire":[["door","Ușiță",1,["nu","da"]],["dp","Amplasare",0,["stânga","dreapta","față","spate"]],["hg","Balamale / culisare spre",0,["spate","față","stânga","dreapta"]],["dw","Lățime (stânga-dreapta)",50],["dd","Adâncime (față-spate)",60],["dx","Deplasare stânga/dreapta",0],["dy","Deplasare față/spate",0],["ht","Tip ușiță",2,["balamale cu ax","balamale clips","detașabilă cu mâner","culisantă"]],["pin","Gaură ax (filament 1,75)",2],["kc","Joc îmbinare mâner",0.1]],
+"Ușiță de hrănire":[["door","Ușiță",1,["nu","da"]],["dp","Amplasare",0,["stânga","dreapta","față","spate"]],["hg","Balamale / culisare spre",0,["spate","față","stânga","dreapta"]],["dw","Lățime (stânga-dreapta)",50],["dd","Adâncime (față-spate)",60],["dx","Deplasare stânga/dreapta",0],["dy","Deplasare față/spate",0],["ht","Tip ușiță",2,["balamale cu ax","balamale clips","detașabilă cu mâner","culisantă"]],["pin","Gaură ax (filament 1,75)",2],["kc","Joc îmbinare mâner",0.15]],
 "Gravură pe panoul din față":[["gw","Lățime zonă",120],["gh","Înălțime zonă",22],["gv","Centru, pe pantă",25],["ge","Adâncime",0.8],["inv","Inversează imaginea",0,["nu","da"]]]};
 const F5=["sus","spate","față","stânga","dreapta"];
 [[1,30,-60],[2,30,60],[3,0,0],[4,0,0],[5,0,0],[6,0,0]].forEach(([i,d,x])=>G3["Furtun "+i]=[["s"+i,"Perete",0,F5.slice(1)],["d"+i,"Diametru (0 = fără)",d],["x"+i,"Poziție față de centru",x],["z"+i,"Înălțime centru",15]]);
@@ -155,12 +155,12 @@ function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,c
   m=m.add(place(collar)).subtract(place(box(-a,a,-b,b,H-4,H+1).add(box(-a,a,-b+3,b,H-7,H-3)).add(pins)));
   const d=box(-a+.3,a-.3,-b+.3,ya,H-4,H).add(cylx(-a+.3,2*a-.6,2)).subtract(kn.holes);
   const leaf=p.ht?d.subtract(box(-a+1.9,-a+2.9,ya-12,b,H-5,H+1).add(box(a-2.9,a-1.9,ya-12,b,H-5,H+1))).add(Mf.union(side(1,1.4,.7,a-.31))):d.subtract(pins);
-  view=place(leaf.add(kn.k));door=Mf.union([leaf.translate([0,0,4-H]),kn.flat])}
+  view=place(leaf.add(kn.k));door=Mf.union([leaf.rotate([180,0,0]).translate([0,0,H]),kn.flat])}
   else if(p.ht==2){const hole=box(-a+2.5,a-2.5,-b+2.5,b-2.5,H-7,H+1);
    m=m.add(place(box(-a-3,a+3,-b-3,b+3,H-5.4,H))).subtract(place(box(-a,a,-b,b,H-4,H+1).add(hole)));
    const d=box(-a+.3,a-.3,-b+.3,b-.3,H-4,H);
    const kn=mk(-b+2,6),body=d.subtract(kn.holes);
-   view=place(body.add(kn.k));door=Mf.union([body.translate([0,0,4-H]),kn.flat])}
+   view=place(body.add(kn.k));door=Mf.union([body.rotate([180,0,0]).translate([0,0,H]),kn.flat])}
   else{const zt=H-top,e=3*b-2;
    let rails=box(-a-4.3,a+4.3,-b-4,-b-2.3,zt-2.4,zt+.1);
    for(const q of[-1,1]){const bx=(x0,x1,z0,z1)=>box(Math.min(q*x0,q*x1),Math.max(q*x0,q*x1),-b-4,e,z0,z1);
@@ -171,7 +171,7 @@ function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,c
    const knob=box(-3,3,-b+2,-b+6,zt-2.4,zt-.2).add(box(-5,5,-b+2,-b+6,zt-.3,H+4));
    view=place(Mf.union([plate.add(knob),...strips]));
    const kn=knob.translate([0,b-2,2.4-zt]).rotate([90,0,0]),bb=kn.boundingBox();
-   door=Mf.union([plate.translate([0,0,2.4-zt]),kn.translate([a+12,0,-bb.min[2]]),...strips.map((t,i)=>t.translate([i?-2*a-22:-8,0,4.4-zt]))])}}
+   door=Mf.union([plate.rotate([180,0,0]).translate([0,0,zt-.3]),kn.translate([a+12,0,-bb.min[2]]),...strips.map((t,i)=>t.translate([i?-2*a-22:-8,0,4.4-zt]))])}}
  let half2=null,splice=null,splicePrint=null;
  if(p.sp){const cav=d=>Mf.hull([...rect(wall+d,0),...rect(wall+d,S),...rect(f(H-top-d)+wall+d,H-top-d)]).intersect(Mf.hull([...rect(LE+d,G+p.ring),...rect(d,G+p.ring+LE),...rect(d,H+LE+G+p.ring)]));
   const slab=(a,b)=>ax?box(a,b,-HY,HY,-1,H+1):box(-HX,HX,a,b,-1,H+1);
