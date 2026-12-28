@@ -15,7 +15,7 @@ main{position:relative;min-height:0;overflow:hidden}canvas{display:block}#info{p
 @media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:55vh auto;height:auto}aside{order:2}}
 </style></head><body>
 <aside><h1>Capac pentru acvariu</h1><div>Toate valorile sunt în milimetri.</div><div id="form"></div>
-<fieldset><legend>Scris sau imagine</legend><label>Text<input id="txt" type="text"></label><label>Font<select id="fnt" style="width:190px"><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Bebas Neue</option><option>Oswald</option><option>Roboto Slab</option><option>Lobster</option><option>Pacifico</option><option>Dancing Script</option><option>Stardos Stencil</option></select></label><label>Imagine<input id="img" type="file" accept="image/*"></label></fieldset><p><button id="dl">STL capac</button><button id="dl2">STL ușiță</button><button id="reset">Valorile inițiale</button></p></aside>
+<fieldset><legend>Scris sau imagine</legend><label>Text<input id="txt" type="text"></label><label>Font<select id="fnt" style="width:190px"><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Bebas Neue</option><option>Oswald</option><option>Roboto Slab</option><option>Lobster</option><option>Pacifico</option><option>Dancing Script</option><option>Stardos Stencil</option></select></label><label>Imagine<input id="img" type="file" accept="image/*"></label></fieldset><p><button id="dl">STL capac</button><button id="dlB">STL jumătatea 2</button><button id="dlS">STL eclisă</button><button id="dl2">STL ușiță</button><button id="reset">Valorile inițiale</button></p></aside>
 <main><div id="info"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -27,19 +27,20 @@ const G3={
 "Prindere pe geam":[["G","Adâncime canal",10],["ext","Buză exterioară",1,["nu","da"]],["sk","Grosime buză exterioară",2.2],["lip","Buză interioară",2.2],["ring","Fund canal",2.4],["cc","Degajare buză interioară la colțuri",15]],
 "Lampă":[["ll","Lungime",176],["lw","Lățime",56],["lh","Grosime",12],["lc","Joc lampă",0.3],["ledge","Prag la capete",10],["pt","Grosime prag",2.4],["lo","Orientare",0,["față-spate","stânga-dreapta, cablu stânga","stânga-dreapta, cablu dreapta"]],["cw","Canal cablu, lățime",10],["cd","Canal cablu, adâncime",10]],
 "Aerisire":[["pat","Model",3,["fără","rotund","pătrat","hexagon"]],["vt","Sus",1,["nu","ambele părți","doar stânga / față","doar dreapta / spate"]],["vs","Lateral",4,["nu","toate panourile","doar stânga","doar dreapta","stânga și dreapta","față și spate"]],["hs","Mărime ochi",7],["gap","Distanță între ochiuri",2],["mar","Margine de siguranță (min. 3)",3]],
-"Ușiță de hrănire":[["door","Ușiță",1,["nu","da"]],["dp","Amplasare",0,["stânga","dreapta","față","spate"]],["hg","Balamale / culisare spre",0,["spate","față","stânga","dreapta"]],["dw","Lățime (stânga-dreapta)",50],["dd","Adâncime (față-spate)",60],["dx","Deplasare stânga/dreapta",0],["dy","Deplasare față/spate",0],["ht","Tip ușiță",2,["balamale cu ax","balamale clips","detașabilă cu mâner","culisantă"]],["pin","Gaură ax (filament 1,75)",2]],
+"Ușiță de hrănire":[["door","Ușiță",1,["nu","da"]],["dp","Amplasare",0,["stânga","dreapta","față","spate"]],["hg","Balamale / culisare spre",0,["spate","față","stânga","dreapta"]],["dw","Lățime (stânga-dreapta)",50],["dd","Adâncime (față-spate)",60],["dx","Deplasare stânga/dreapta",0],["dy","Deplasare față/spate",0],["ht","Tip ușiță",2,["balamale cu ax","balamale clips","detașabilă cu mâner","culisantă"]],["pin","Gaură ax (filament 1,75)",2],["kc","Joc îmbinare mâner",0.1]],
 "Gravură pe panoul din față":[["gw","Lățime zonă",120],["gh","Înălțime zonă",22],["gv","Centru, pe pantă",25],["ge","Adâncime",0.8],["inv","Inversează imaginea",0,["nu","da"]]]};
 const F5=["sus","spate","față","stânga","dreapta"];
 [[1,30,-60],[2,30,60],[3,0,0],[4,0,0],[5,0,0],[6,0,0]].forEach(([i,d,x])=>G3["Furtun "+i]=[["s"+i,"Perete",0,F5.slice(1)],["d"+i,"Diametru (0 = fără)",d],["x"+i,"Poziție față de centru",x],["z"+i,"Înălțime centru",15]]);
 [1,2,3,4].forEach(i=>G3["Decupaj accesoriu "+i]=[["af"+i,"Formă",0,["fără","rotund","pătrat","dreptunghi"]],["as"+i,"Panou",0,F5],["au"+i,"Poziție orizontală",0],["av"+i,"Sus: față/spate; lateral: pe pantă",25],["aw"+i,"Diametru / lățime",15],["ah"+i,"Înălțime (dreptunghi)",10]]);
 [1,2,3,4].forEach(i=>G3["Ventilator PC "+i]=[["fan"+i,"Mărime (mm)",0,["fără","30","40","50","60","70","80","92","120"]],["ft"+i,"Grosime",10],["fs"+i,"Panou",0,F5],["fp"+i,"Amplasare (doar sus)",i%2,["stânga","dreapta","față","spate"]],["fu"+i,"Deplasare orizontală",0],["fv"+i,"Deplasare față/spate sau pe pantă",0],["fm"+i,"Montare",0,["deasupra / în afară","dedesubt / în interior"]],["fh"+i,"Gaură șurub",3.4]]);
+G3["Imprimare din 2 bucăți"]=[["sp","Împărțire",0,["nu","stânga + dreapta","față + spate"]],["spos","Poziție tăietură față de centru",0]];
 const DEF={};Object.values(G3).flat().forEach(f=>DEF[f[0]]=f[2]);
 const FAN=[[0,0],[30,24],[40,32],[50,40],[60,50],[70,60],[80,71.5],[92,82.5],[120,105]];
 function fanPos(p,i){const{HX,HY,LE,AX,AY}=derive(p),h=FAN[p["fan"+i]][0]/2,X=HX-p.inset,Y=HY-p.inset,sl=Math.hypot(p.inset,p.H-p.S),cz=(p.H-p.S)/sl,k=p.inset/(p.H-p.S);
  const zmin=Math.max(p.S,(LE+p.G+p.ring-p.wall+k*p.S)/(1+k)),v0=(zmin-p.S)/cz,v1=(p.H-p.top-p.S)/cz;
  const c=p["fs"+i]?[0,(v0+v1)/2]:[[-(AX+X)/2,0],[(AX+X)/2,0],[0,-(AY+Y)/2],[0,(AY+Y)/2]][p["fp"+i]];
  return{h,u:c[0]+p["fu"+i],v:c[1]+p["fv"+i],v0,v1,sl,X,Y}}
-const NEG=[...[1,2,3,4].flatMap(i=>["fu"+i,"fv"+i]),"dx","dy",...[1,2,3,4,5,6].map(i=>"x"+i),...[1,2,3,4].flatMap(i=>["au"+i,"av"+i])];
+const NEG=["spos",...[1,2,3,4].flatMap(i=>["fu"+i,"fv"+i]),"dx","dy",...[1,2,3,4,5,6].map(i=>"x"+i),...[1,2,3,4].flatMap(i=>["au"+i,"av"+i])];
 function derive(p){const e=p.ext?p.clear+p.sk:0,LI=p.ext?p.sk+p.glass+2*p.clear:p.glass+p.clear,HX=p.tx/2+e,HY=p.ty/2+e,PX=p.lw/2+p.lc,PY=p.ll/2+p.lc,FX=PX+2.4,FY=PY+2.4;
  const AX=p.lo?FY:FX,AY=p.lo?FX:FY,X=HX-p.inset,Y=HY-p.inset;
  const c=[[-(AX+X)/2,0],[(AX+X)/2,0],[0,-(AY+Y)/2],[0,(AY+Y)/2]][p.dp];
@@ -67,6 +68,10 @@ function check(p){const{HX,HY,AX,AY,cx,cy}=derive(p),E=[],X=HX-p.inset-3,Y=HY-p.
    if(Math.abs(u)-h<AX&&Math.abs(v)-h<AY)say("se suprapune cu lampa.");
    if(p.door&&Math.abs(u-cx)<h+p.dw/2+3&&Math.abs(v-cy)<h+p.dd/2+3)say("se suprapune cu ușița.");
    if(p["fm"+i]&&p.H-p.top-p["ft"+i]<p.G)say("e prea gros pentru montare în interior.")}}
+ if(p.sp){const c=p.spos,ax=p.sp==1,hit=(u,v,a,b)=>Math.abs((ax?u:v)-c)<(ax?a:b)+1;
+  if(Math.abs(c)>(ax?HX:HY)-40)E.push("Tăietura e prea aproape de margine.");
+  if(p.door&&hit(cx,cy,p.dw/2+3,p.dd/2+3))E.push("Tăietura trece prin ușiță. Mută ușița, tăietura sau direcția.");
+  for(const i of[1,2,3,4])if(p["fan"+i]&&!p["fs"+i]){const{h,u,v}=fanPos(p,i);if(hit(u,v,h,h))E.push("Tăietura trece prin ventilatorul "+i+".")}}
  return E}
 function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,cy}=derive(p),{H,S,G,sk,wall,inset,top}=p,k=inset/(H-S),f=z=>Math.max(0,z-S)*k;
  const box=(x0,x1,a,b,c,d)=>Mf.cube([x1-x0,b-a,d-c]).translate([x0,a,c]);
@@ -110,6 +115,9 @@ function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,c
   m=m.subtract(onFace(cut.extrude(t+1),-t));excl[sd].push([u-h,u+h,v-h,v+h]);
   fans.push(onFace(C.square([2*h,2*h],true).subtract(C.circle(R,48)).extrude(th),p["fm"+i]?-(sd?wall*cz:top)-th:0))}
  const fanView=fans.length?Mf.union(fans):null;
+ const cols=excl[0].slice(),ax=p.sp==1,c=p.spos;
+ if(p.sp){excl[0].push(ax?[c-7,c+7,-HY,HY]:[-HX,HX,c-7,c+7]);
+  if(ax){excl[1].push([c-7,c+7,0,H]);excl[2].push([c-7,c+7,0,H])}else{excl[3].push([-c-7,-c+7,0,H]);excl[4].push([c-7,c+7,0,H])}}
  if(p.vt){excl[0].push(p.lo?[-HX,HX,-AY,AY]:[-AX,AX,-HY,HY]);
   if(p.vt>1){const low=p.vt==2;excl[0].push(p.lo?(low?[-HX,HX,0,HY]:[-HX,HX,-HY,0]):(low?[0,HX,-HY,HY]:[-HX,0,-HY,HY]))}}
  const free=(sd,u,v,hu,hv,g)=>!excl[sd].some(([a,b,c,d])=>u+hu+g>a&&u-hu-g<b&&v+hv+g>c&&v-hv-g<d);
@@ -136,18 +144,23 @@ function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,c
  let door=null,view=null;
  if(p.door){const sw=p.hg>1,a=(sw?p.dd:p.dw)/2,b=(sw?p.dw:p.dd)/2,ang=[0,180,90,-90][p.hg],ya=b-2.3,z=H-2;
   const place=o=>o.rotate([0,0,ang]).translate([cx,cy,0]);
-  if(p.ht<2){const cylx=(x,len,r)=>Mf.cylinder(len,r,r,32).rotate([0,90,0]).translate([x,ya,z]);
+  const mk=(yk,h)=>{let k=box(-7,7,yk,yk+4,H,H+h),holes=[];
+   for(const x of[-4.5,4.5]){k=k.add(box(x-1.5,x+1.5,yk,yk+4,H-3,H+.1)).add(box(x-1.65,x+1.65,yk,yk+4,H-2,H-1.2));
+    holes.push(box(x-1.5-p.kc,x+1.5+p.kc,yk-p.kc,yk+4+p.kc,H-3.2,H+1))}
+   return{k,holes:Mf.union(holes),flat:k.translate([0,-yk,-H]).rotate([90,0,0]).translate([a+14,0,0])}};
+ if(p.ht<2){const kn=mk(-b+1,5),cylx=(x,len,r)=>Mf.cylinder(len,r,r,32).rotate([0,90,0]).translate([x,ya,z]);
   const side=(len,r1,r2,x0,f)=>[-1,1].map(q=>{const c=Mf.cylinder(len,r1,r2,32).rotate([0,90*q,0]).translate([q*x0,ya,z]);return f?c.add(f(q)):c});
   const pins=p.ht?Mf.union(side(1.1,1.6,1.6,a-.1,q=>box(q>0?a-.1:-a-.4,q>0?a+.4:-a+.1,ya-1.4,ya+1.4,z,H+1))):Mf.union([cylx(-a-4,12,p.pin/2),cylx(a-8,12,p.pin/2)]);
   const collar=box(-a-3,a+3,-b-3,b+3,H-4,H).add(box(-a-3,a+3,-b-3,-b+3,H-5.4,H-4));
   m=m.add(place(collar)).subtract(place(box(-a,a,-b,b,H-4,H+1).add(box(-a,a,-b+3,b,H-7,H-3)).add(pins)));
-  const d=box(-a+.3,a-.3,-b+.3,ya,H-4,H).add(cylx(-a+.3,2*a-.6,2)).add(box(-7,7,-b+1,-b+4,H-.1,H+5));
+  const d=box(-a+.3,a-.3,-b+.3,ya,H-4,H).add(cylx(-a+.3,2*a-.6,2)).subtract(kn.holes);
   const leaf=p.ht?d.subtract(box(-a+1.9,-a+2.9,ya-12,b,H-5,H+1).add(box(a-2.9,a-1.9,ya-12,b,H-5,H+1))).add(Mf.union(side(1,1.4,.7,a-.31))):d.subtract(pins);
-  view=place(leaf);door=leaf.translate([0,0,4-H])}
+  view=place(leaf.add(kn.k));door=Mf.union([leaf.translate([0,0,4-H]),kn.flat])}
   else if(p.ht==2){const hole=box(-a+2.5,a-2.5,-b+2.5,b-2.5,H-7,H+1);
    m=m.add(place(box(-a-3,a+3,-b-3,b+3,H-5.4,H))).subtract(place(box(-a,a,-b,b,H-4,H+1).add(hole)));
-   const d=box(-a+.3,a-.3,-b+.3,b-.3,H-4,H).add(box(-7,7,-b+2,-b+5,H-.1,H+6));
-   view=place(d);door=d.translate([0,0,4-H])}
+   const d=box(-a+.3,a-.3,-b+.3,b-.3,H-4,H);
+   const kn=mk(-b+2,6),body=d.subtract(kn.holes);
+   view=place(body.add(kn.k));door=Mf.union([body.translate([0,0,4-H]),kn.flat])}
   else{const zt=H-top,e=3*b-2;
    let rails=box(-a-4.3,a+4.3,-b-4,-b-2.3,zt-2.4,zt+.1);
    for(const q of[-1,1]){const bx=(x0,x1,z0,z1)=>box(Math.min(q*x0,q*x1),Math.max(q*x0,q*x1),-b-4,e,z0,z1);
@@ -159,7 +172,18 @@ function build(M,p,art){const{Manifold:Mf}=M,{HX,HY,LI,LE,PX,PY,FX,FY,AX,AY,cx,c
    view=place(Mf.union([plate.add(knob),...strips]));
    const kn=knob.translate([0,b-2,2.4-zt]).rotate([90,0,0]),bb=kn.boundingBox();
    door=Mf.union([plate.translate([0,0,2.4-zt]),kn.translate([a+12,0,-bb.min[2]]),...strips.map((t,i)=>t.translate([i?-2*a-22:-8,0,4.4-zt]))])}}
- return{fanView,lid:m,door,view,holes,HX,HY}}
+ let half2=null,splice=null,splicePrint=null;
+ if(p.sp){const cav=d=>Mf.hull([...rect(wall+d,0),...rect(wall+d,S),...rect(f(H-top-d)+wall+d,H-top-d)]).intersect(Mf.hull([...rect(LE+d,G+p.ring),...rect(d,G+p.ring+LE),...rect(d,H+LE+G+p.ring)]));
+  const slab=(a,b)=>ax?box(a,b,-HY,HY,-1,H+1):box(-HX,HX,a,b,-1,H+1);
+  splice=cav(.15).subtract(cav(2.15)).intersect(slab(c-7,c+7));
+  const g=p.door&&p.ht==3?Math.max(p.dw,p.dd):0;
+  cols.forEach(([a,b,u,v],i)=>{const q=p.door&&Math.abs((a+b)/2-cx)<.1&&Math.abs((u+v)/2-cy)<.1?g:0;
+   splice=splice.subtract(box(a-.3-q,b+.3+q,u-.3-q,v+.3+q,-1,H+1))});
+  if(p.cw>0)splice=splice.subtract(turn(box(-p.cw/2,p.cw/2,PY,(p.lo?HX:HY)+1,H-p.cd-1,H+1)));
+  for(const n of notches){const h=n.s<2?HY:HX;splice=splice.subtract(box(n.x-n.r-1,n.x+n.r+1,h-30,h+1,-1,n.z+n.r+1).rotate([0,0,[0,180,90,-90][n.s]]))}
+  half2=m.intersect(slab(c,c+999));m=m.intersect(slab(c-999,c));
+  const t=splice.rotate(ax?[0,90,0]:[90,0,0]),bb=t.boundingBox();splicePrint=t.translate([0,0,-bb.min[2]])}
+ return{half2,splice,splicePrint,fanView,lid:m,door,view,holes,HX,HY}}
 //ENDGEO
 import("https://cdn.jsdelivr.net/npm/manifold-3d@3.0.1/manifold.js").then(async mod=>{const M=await mod.default();M.setup();start(M)})
  .catch(e=>{document.getElementById("info").textContent="Nu pot încărca biblioteca 3D: "+e.message});
@@ -187,20 +211,22 @@ function bitmap(){if(!txt&&!pic)return null;const q=3,W=Math.round(P.gw*q),H=Mat
   const l=(i-W/2)/q,r=(e-W/2)/q,t=(H/2-j)/q,b=t-1/q-.01;out.push([[l,b],[r,b],[r,t],[l,t]]);i=e}
  return out.length?out:null}
 $("img").onchange=e=>{const f=e.target.files[0];if(!f){pic=null;return update()}const i=new Image();i.onload=()=>{pic=i;update()};i.src=URL.createObjectURL(f)};
-function update(){const E=check(P);model=null;$("dl").disabled=$("dl2").disabled=true;
+function update(){const E=check(P);model=null;$("dl").disabled=$("dl2").disabled=$("dlB").disabled=$("dlS").disabled=true;
  const say=(t,bad)=>{$("info").textContent=t;$("info").className=bad?"bad":""};
  if(E.length)return say(E.join("\n"),true);
  try{model=build(M,P,bitmap())}catch(e){return say("Eroare la generare: "+e.message,true)}
- const w=2*model.HX,d=2*model.HY,big=Math.max(w,d)>256;
+ const w=2*model.HX,d=2*model.HY,big=Math.max(P.sp==1?w/2+Math.abs(P.spos):w,P.sp==2?d/2+Math.abs(P.spos):d)>256;
  say(`Capac: ${w.toFixed(1)} × ${d.toFixed(1)} mm, ${model.holes} ochiuri`+(big?"\nDepășește patul Bambu A1 (256 mm).":""),big);
- meshes.forEach(x=>{scene.remove(x);x.geometry.dispose()});meshes=[];show(model.lid,0x3f8f96);if(model.view)show(model.view,0xe0a030);if(model.fanView)show(model.fanView,0x333333);
+ meshes.forEach(x=>{scene.remove(x);x.geometry.dispose()});meshes=[];show(model.lid,0x3f8f96);if(model.half2){show(model.half2,0x5aa9a0);show(model.splice,0xc0504d)}$("dlB").hidden=$("dlS").hidden=!model.half2;$("dlB").disabled=$("dlS").disabled=false;$("dl").textContent=model.half2?"STL jumătatea 1":"STL capac";if(model.view)show(model.view,0xe0a030);if(model.fanView)show(model.fanView,0x333333);
  $("dl").disabled=false;$("dl2").disabled=!model.door}
 function save(s,name,flip){const t=tris(s),v=new DataView(new ArrayBuffer(84+50*t.length/3));v.setUint32(80,t.length/3,true);
  t.forEach((q,i)=>(flip?[q[0],-q[1],P.H-q[2]]:q).forEach((c,k)=>v.setFloat32(96+50*Math.floor(i/3)+12*(i%3)+4*k,c,true)));
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v]));a.download=name;a.click()}
-document.querySelector("aside").oninput=()=>{clearTimeout(timer);$("dl").disabled=$("dl2").disabled=true;timer=setTimeout(()=>{for(const i in DEF)P[i]=parseFloat($(i).value);txt=$("txt").value.trim();try{localStorage.setItem("capactxt",txt);localStorage.setItem("capacfnt",$("fnt").value)}catch(e){}try{localStorage.setItem("capac4",JSON.stringify(P))}catch(e){}loadFont().then(update)},600)};
+document.querySelector("aside").oninput=()=>{clearTimeout(timer);$("dl").disabled=$("dl2").disabled=$("dlB").disabled=$("dlS").disabled=true;timer=setTimeout(()=>{for(const i in DEF)P[i]=parseFloat($(i).value);txt=$("txt").value.trim();try{localStorage.setItem("capactxt",txt);localStorage.setItem("capacfnt",$("fnt").value)}catch(e){}try{localStorage.setItem("capac4",JSON.stringify(P))}catch(e){}loadFont().then(update)},600)};
 $("reset").onclick=()=>{P={...DEF};try{localStorage.removeItem("capac4")}catch(e){}fill();update()};
 $("dl").onclick=()=>save(model.lid,"capac.stl",true);
+$("dlB").onclick=()=>save(model.half2,"capac_2.stl",true);
+$("dlS").onclick=()=>save(model.splicePrint,"eclisa.stl");
 $("dl2").onclick=()=>save(model.door,"usita.stl");
 loadFont().then(update)}
 </script></body></html>
